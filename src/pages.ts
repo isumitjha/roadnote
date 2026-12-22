@@ -238,6 +238,8 @@ export function boardPage(
         return `${base(c)}/b/${board.slug}?${qs}`;
     };
     const current = (on: boolean) => (on ? new Html('aria-current="page"') : "");
+    const exportQuery = new URLSearchParams({ board: board.slug, status: query.status });
+    if (query.tag) exportQuery.set("tag", query.tag);
     const form = c.viewer
         ? opForm(
               c,
@@ -269,6 +271,7 @@ export function boardPage(
                     html`<a href="${link({ status: value as string })}" ${current(query.status === value)}>${label}</a>`,
             )}
         </div>
+        ${isAdmin(c) ? html`<p class="small"><a href="/api/workspaces/${c.workspace?.slug ?? ""}/posts/export?${exportQuery}">Export these posts as CSV</a></p>` : ""}
         ${tags.length > 0 ? html`<div class="tabs">${query.tag ? html`<a href="${link({ tag: null })}">All tags</a>` : ""}${tags.filter((t) => t.posts > 0).map((t) => html`<a class="tag" href="${link({ tag: t.name })}" ${current(query.tag === t.name)}>${t.name}</a>`)}</div>` : ""}
         ${postList(c, posts, "No ideas here yet.")}
         <p>${offset > 0 ? html`<a href="${link({ offset: Math.max(0, offset - 50) })}">Previous</a> ` : ""}${hasMore ? html`<a href="${link({ offset: offset + 50 })}">More</a>` : ""}</p>`,

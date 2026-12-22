@@ -77,6 +77,7 @@ describe("the MCP server", () => {
             "create_api_token",
             "request_magic_link",
             "create_workspace",
+            "export_posts",
         ]) {
             expect(names).not.toContain(secret);
         }
@@ -191,6 +192,10 @@ describe("the CLI", () => {
             ),
         ).toBe(1);
         expect(err.join("")).toContain("error 400");
+        expect(await main(["export-posts", "--workspace", "acme", "--status", "all"], io)).toBe(0);
+        expect(out.pop()).toBe(
+            "id,board,title,status,votes,imported_votes,comments,tags,author,created_at,status_changed_at,url,description\r\n",
+        );
         expect(await main(["no-such-command"], io)).toBe(2);
         out.length = 0;
         expect(await main(["--version"], io)).toBe(0);
@@ -240,6 +245,11 @@ describe("the CLI", () => {
         expect(
             (await client.call("listPosts", { workspace: "acme", bogus: "1" }, true)).status,
         ).toBe(400);
+        const exported = await client.call("exportPosts", { workspace: "acme", tag: "a" }, true);
+        expect(exported.status).toBe(200);
+        expect((exported.data as { csv: string }).csv).toMatch(
+            /^id,board,.*\r\n\d+,Features,Dark mode,/,
+        );
         const wrong = new HttpClient("https://feedback.example.com", "rn_wrong", viaWeb);
         expect((await wrong.call("listMembers", { workspace: "acme" })).status).toBe(401);
     });

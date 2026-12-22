@@ -91,6 +91,7 @@ export class HttpClient implements Client {
             ...(isChange(op) ? { body: JSON.stringify(body) } : {}),
         });
         const text = await res.text();
+        if (res.ok && op.result === "Csv") return { status: res.status, data: { csv: text } };
         let data: unknown;
         try {
             data = JSON.parse(text);

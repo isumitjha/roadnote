@@ -1,3 +1,4 @@
+import { csv } from "../csv.ts";
 import { ApiError, badRequest, conflict, forbidden, notFound } from "../errors.ts";
 import { enqueue } from "../mail.ts";
 import { SLUG } from "../text.ts";
@@ -193,7 +194,8 @@ const ORDER: Record<string, string> = {
     trending: "recent DESC, votes DESC, p.created_at DESC",
 };
 
-export function listPosts(ctx: Ctx, v: Viewer, p: P) {
+/** The SQL and parameters for listPosts' filters, or null when the search has no words. */
+function postFilter(ctx: Ctx, v: Viewer, p: P) {
     const params: Record<string, string | number> = postParams(ctx, v);
     let where = " AND p.merged_into IS NULL";
     if (p.board !== undefined) {
@@ -213,10 +215,17 @@ export function listPosts(ctx: Ctx, v: Viewer, p: P) {
     }
     if (p.q !== undefined && String(p.q).trim() !== "") {
         const match = ftsQuery(String(p.q));
-        if (match === null) return { posts: [], hasMore: false };
+        if (match === null) return null;
         params.q = match;
         where += " AND p.id IN (SELECT rowid FROM posts_fts WHERE posts_fts MATCH $q)";
     }
+    return { where, params };
+}
+
+export function listPosts(ctx: Ctx, v: Viewer, p: P) {
+    const filter = postFilter(ctx, v, p);
+    if (filter === null) return { posts: [], hasMore: false };
+    const { where, params } = filter;
     const max = Math.min(Number(p.limit ?? 50), 100);
     params.limit = max + 1;
     params.offset = Number(p.offset ?? 0);
@@ -228,6 +237,56 @@ export function listPosts(ctx: Ctx, v: Viewer, p: P) {
     return {
         posts: rows.slice(0, max).map((r) => postJson(ctx, v, r)),
         hasMore: rows.length > max,
+    };
+}
+
+/** Posts that match listPosts' filters, most votes first, as CSV (at most 50,000 rows). */
+export function exportPosts(ctx: Ctx, v: Viewer, p: P) {
+    requireAdmin(v);
+    const filter = postFilter(ctx, v, p);
+    const rows =
+        filter === null
+            ? []
+            : ctx.db.all<PostQueryRow>(
+                  `${POST_SELECT}${filter.where} ORDER BY ${ORDER.top} LIMIT 50000`,
+                  filter.params,
+              );
+    return {
+        csv: csv(
+            [
+                "id",
+                "board",
+                "title",
+                "status",
+                "votes",
+                "imported_votes",
+                "comments",
+                "tags",
+                "author",
+                "created_at",
+                "status_changed_at",
+                "url",
+                "description",
+            ],
+            rows.map((r) => {
+                const j = postJson(ctx, v, r);
+                return [
+                    j.id,
+                    j.board.name,
+                    j.title,
+                    j.status,
+                    j.votes,
+                    j.legacyVotes,
+                    j.comments,
+                    j.tags.join(", "),
+                    j.author,
+                    j.createdAt,
+                    j.statusChangedAt,
+                    j.url,
+                    j.body,
+                ];
+            }),
+        ),
     };
 }
 

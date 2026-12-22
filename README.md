@@ -12,7 +12,7 @@ Hosted feedback boards price by "tracked users": everyone who votes or comments 
 
 ## What works today
 
-- **Boards and posts.** Public and private boards per workspace. Posts with Markdown, tags, search, and sorting by top, new or trending (votes in the last seven days). One vote per person per post; the author's vote comes with the post.
+- **Boards and posts.** Public and private boards per workspace. Posts with Markdown, tags, search, and sorting by top, new or trending (votes in the last seven days). One vote per person per post; the author's vote comes with the post. Admins can download the posts of any board view as CSV.
 - **Votes for customers.** An admin can log a vote for a customer by email address (from a call or a ticket); the vote shows who logged it. If that customer signs in later with that address, it is their vote.
 - **Statuses and email.** Open, planned, in progress, done and closed. When a post becomes planned, in progress or done, each voter gets one email for that status, never two, through your own SMTP server, with a one-click unsubscribe. An admin can also email a reply to the post's voters when writing it.
 - **Merging duplicates.** Votes (one per person), comments and tags move to the post you keep; the duplicate redirects to it.
@@ -160,6 +160,7 @@ Every page is drawn from the JSON API, and the same table of operations produces
 roadnote ops                                                 # every operation
 roadnote list-posts --workspace acme --sort trending
 roadnote get-roadmap --workspace acme --board ideas
+roadnote export-posts --workspace acme --status all > posts.csv
 roadnote update-post --workspace acme --post 12 --status planned        # dry run
 roadnote update-post --workspace acme --post 12 --status planned --yes  # emails voters once
 roadnote vote-for --workspace acme --post 12 --email cto@customer.example --yes
@@ -171,7 +172,9 @@ roadnote add-comment --workspace acme --post 12 --body "Starting next week." --e
 
 On the server, commands use the database directly as the operator. Elsewhere, create a token (**Admin**, API tokens) and set `ROADNOTE_URL` and `ROADNOTE_TOKEN`; the token acts as the admin who created it, in that workspace only. Over HTTP, send `Authorization: Bearer rn_…` and add `?dryRun=true` to any change.
 
-`roadnote mcp` is an MCP server on stdin and stdout. Its tools are the API operations, except the ones that hand out secrets or sign people in, and every tool that changes something is a dry run unless it is called with `dryRun: false`. Run locally, it acts as the operator; with `ROADNOTE_URL` and `ROADNOTE_TOKEN`, as that token's admin.
+`exportPosts` (admins only) answers with CSV instead of JSON: one row per post that matches the same filters as `listPosts` (board, status, tag and search; merged duplicates are left out), most votes first, at most 50,000 rows, with its board, title, status, votes (and how many of them were imported without names), comments, tags, author, dates, link and description. Cells that a spreadsheet would run as a formula (starting with `=`, `+`, `-` or `@`) get an apostrophe in front. On a board page, admins find an "Export these posts as CSV" link for the status and tag they are looking at.
+
+`roadnote mcp` is an MCP server on stdin and stdout. Its tools are the API operations, except the ones that hand out secrets, sign people in or answer with a file, and every tool that changes something is a dry run unless it is called with `dryRun: false`. Run locally, it acts as the operator; with `ROADNOTE_URL` and `ROADNOTE_TOKEN`, as that token's admin.
 
 ## Security model
 
@@ -184,7 +187,7 @@ On the server, commands use the database directly as the operator. Elsewhere, cr
 - **Sessions** are random, 30 days, in `__Host-` cookies that are Secure, HttpOnly and SameSite=Lax. Signing in replaces the previous session.
 - Magic links, sessions and API tokens are stored only as SHA-256 hashes. The identify secret is stored as it is, because checking signatures needs it.
 
-**Requests.** Every form carries a CSRF token tied to the browser and its session; requests from other sites are refused. API changes with a browser session need that token in `x-csrf-token`; API tokens are not sent by browsers and need none. JSON is required for API changes. Pages carry a Content-Security-Policy that allows no scripts at all, and every value people write (titles, Markdown, comments, names, tags, imported text) is escaped; links in Markdown are kept only for http, https and mailto. Links and redirects are built from `ROADNOTE_BASE_URL`, never the Host header, and redirects only go to paths on this server.
+**Requests.** Every form carries a CSRF token tied to the browser and its session; requests from other sites are refused. API changes with a browser session need that token in `x-csrf-token`; API tokens are not sent by browsers and need none. JSON is required for API changes. Pages carry a Content-Security-Policy that allows no scripts at all, and every value people write (titles, Markdown, comments, names, tags, imported text) is escaped; links in Markdown are kept only for http, https and mailto. In CSV exports, text that a spreadsheet would run as a formula is kept as text. Links and redirects are built from `ROADNOTE_BASE_URL`, never the Host header, and redirects only go to paths on this server.
 
 **Private things stay private.** Private boards, internal notes and changelog drafts look exactly like missing ones to everyone outside the team, in every page, API answer, search, tag count, roadmap and feed. When a post from a private board is merged into a public one, its comments stay internal. Voters who can no longer see a post (it moved to a private board) get no emails about it.
 

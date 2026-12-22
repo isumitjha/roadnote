@@ -90,6 +90,9 @@ describe("pages", () => {
         expect(b.lastHtml).toContain("More detail");
         expect(b.lastHtml).toContain('0</span><span class="label">votes');
         expect(b.lastHtml).not.toContain('name="emailVoters"');
+        await b.get("/acme/b/features");
+        expect(b.lastHtml).not.toContain("Export these posts");
+        expect((await b.request("/api/workspaces/acme/posts/export")).status).toBe(403);
         const r = await b.act("acme", "updatePost", { post: id, status: "done" }, path);
         expect(r.status).toBe(403);
     });
@@ -167,6 +170,17 @@ describe("pages", () => {
         expect((await b.get(path)).headers.get("location")).toBe(`/acme/p/${id}`);
         await b.get(`/acme/p/${id}`);
         expect(b.lastHtml).toContain("buyer@customer.example");
+        await b.get("/acme/b/features?status=all");
+        const link = "/api/workspaces/acme/posts/export?board=features&amp;status=all";
+        expect(b.lastHtml).toContain(`href="${link}"`);
+        const file = await b.request(link.replace("&amp;", "&"));
+        expect(file.headers.get("content-type")).toBe("text/csv; charset=utf-8");
+        expect(file.headers.get("content-disposition")).toBe('attachment; filename="posts.csv"');
+        expect(await file.text()).toContain("Dark mode");
+        const visitor = new Browser(w.app);
+        await visitor.get("/acme/b/features");
+        expect(visitor.lastHtml).not.toContain("Export these posts");
+        expect((await visitor.request(link.replace("&amp;", "&"))).status).toBe(401);
         expect((await b.get("/acme/admin")).status).toBe(200);
         expect(b.lastHtml).toContain(w.ws.identify_secret);
         const token = await b.act("acme", "createApiToken", { label: "laptop" }, "/acme/admin");

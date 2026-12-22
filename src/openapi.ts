@@ -183,10 +183,13 @@ export function buildOpenApi(serverUrl = "http://localhost:8080"): Record<string
             });
         }
         const responses: Record<string, unknown> = {
-            [change && /^(create|add)/.test(op.name) ? "201" : "200"]: {
-                description: "OK",
-                content: { "application/json": { schema: ref(op.result) } },
-            },
+            [change && /^(create|add)/.test(op.name) ? "201" : "200"]:
+                op.result === "Csv"
+                    ? { description: "CSV", content: { "text/csv": { schema: str } } }
+                    : {
+                          description: "OK",
+                          content: { "application/json": { schema: ref(op.result) } },
+                      },
         };
         for (const [code, description] of Object.entries(ERRORS)) {
             responses[code] = {

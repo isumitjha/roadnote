@@ -110,7 +110,12 @@ async function runOperation(op: Operation, flags: Map<string, string>, io: Io): 
             );
             return 1;
         }
-        io.out(`${JSON.stringify(r.data, null, 2)}\n`);
+        const csv = (r.data as { csv?: unknown }).csv;
+        io.out(
+            op.result === "Csv" && typeof csv === "string"
+                ? csv
+                : `${JSON.stringify(r.data, null, 2)}\n`,
+        );
         if (isChange(op) && !yes)
             io.err("Dry run: nothing was changed. Rerun with --yes to do it.\n");
         return 0;

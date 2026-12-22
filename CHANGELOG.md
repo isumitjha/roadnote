@@ -8,6 +8,7 @@ Notable changes to this project. The format follows [Keep a Changelog](https://k
 
 - Admins can email a reply to a post's voters when they write it (`emailVoters`). Voters who turned status emails off or can no longer see the post get nothing, and internal notes are never emailed.
 - The roadmap can show one board: `/acme/roadmap?board=SLUG`, with a link to each board on the page, and `board` in `getRoadmap`.
+- Admins can export posts as CSV, with the same filters as the post list: `exportPosts` in the API, `roadnote export-posts`, and a link on each board page. Cells that a spreadsheet would run as a formula are kept as text.
 
 ## [0.1.0]
 

@@ -28,7 +28,7 @@ export interface Operation<N extends string = string> {
     params: Param[];
     /** The schema in openapi.json that describes a successful answer. */
     result: string;
-    /** Left out of the MCP server's tools: it returns secrets or signs people in. */
+    /** Left out of the MCP tools: it returns secrets, signs people in, or answers with a file. */
     secret?: true;
 }
 
@@ -91,6 +91,15 @@ export const STATUS_ENUM = ["open", "planned", "in_progress", "done", "closed"] 
 const WS = p("workspace", "string", "Workspace slug", { max: 40 });
 const POST = p("post", "integer", "Post ID", { min: 1 });
 const W = "/api/workspaces/{workspace}";
+const BOARD = q("board", "string", "Only this board", { max: 40 });
+/** What listPosts and exportPosts filter by, besides the board. */
+const POST_FILTERS = [
+    q("status", "string", "A status, active (open, planned or in progress; the default) or all", {
+        enum: [...STATUS_ENUM, "active", "all"],
+    }),
+    q("tag", "string", "Only posts with this tag", { max: 40 }),
+    q("q", "string", "Words to search for in titles and descriptions", { max: 200 }),
+];
 
 export const OPERATIONS = [
     op("health", "GET", "/api/health", "Server health and version", "public", [], "Health"),
@@ -190,7 +199,7 @@ export const OPERATIONS = [
         "public",
         [
             WS,
-            q("board", "string", "Only this board", { max: 40 }),
+            BOARD,
             q(
                 "sort",
                 "string",
@@ -199,16 +208,7 @@ export const OPERATIONS = [
                     enum: ["top", "new", "trending"],
                 },
             ),
-            q(
-                "status",
-                "string",
-                "A status, active (open, planned or in progress; the default) or all",
-                {
-                    enum: [...STATUS_ENUM, "active", "all"],
-                },
-            ),
-            q("tag", "string", "Only posts with this tag", { max: 40 }),
-            q("q", "string", "Words to search for in titles and descriptions", { max: 200 }),
+            ...POST_FILTERS,
             q("limit", "integer", "At most this many (default 50, at most 100)", {
                 min: 1,
                 max: 100,
@@ -230,6 +230,16 @@ export const OPERATIONS = [
             b("body", "string", "Description in Markdown", { max: 10_000 }),
         ],
         "PostResult",
+    ),
+    op(
+        "exportPosts",
+        "GET",
+        `${W}/posts/export`,
+        "Posts that match the filters, most votes first, as CSV (at most 50,000)",
+        "admin",
+        [WS, BOARD, ...POST_FILTERS],
+        "Csv",
+        { secret: true },
     ),
     op(
         "getPost",

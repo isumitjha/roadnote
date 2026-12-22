@@ -57,6 +57,14 @@ const page = (status: number, body: string) =>
 
 const redirect = (to: string) => new Response(null, { status: 303, headers: { location: to } });
 
+const csvFile = (body: string) =>
+    new Response(body, {
+        headers: {
+            "content-type": "text/csv; charset=utf-8",
+            "content-disposition": 'attachment; filename="posts.csv"',
+        },
+    });
+
 /**
  * Every route: the JSON API, the pages, the form posts behind them, sign-in, the feed and the
  * health check. Pages and forms call the same API operations as any other client.
@@ -316,6 +324,8 @@ export class Web {
             }
         }
         const r = this.call(v, principal, op.name, raw);
+        if (op.result === "Csv" && r.status === 200)
+            return csvFile((r.data as { csv: string }).csv);
         return json(r.status, r.data, r.retryAfter ? { "retry-after": String(r.retryAfter) } : {});
     }
 
