@@ -358,7 +358,14 @@ export function postPage(c: Chrome, d: PostPageData): string {
 export function roadmapPage(
     c: Chrome,
     r: { planned: PostJson[]; inProgress: PostJson[]; done: PostJson[] },
+    boards: BoardJson[],
+    board: string | null,
 ): string {
+    const current = (on: boolean) => (on ? new Html('aria-current="page"') : "");
+    const tabs =
+        boards.length > 1
+            ? html`<div class="tabs"><a href="${base(c)}/roadmap" ${current(board === null)}>All boards</a>${boards.map((b) => html`<a href="${base(c)}/roadmap?board=${encodeURIComponent(b.slug)}" ${current(board === b.slug)}>${b.name}</a>`)}</div>`
+            : "";
     const column = (title: string, posts: PostJson[]) =>
         html`<section><h2>${title} <span class="muted small">${posts.length}</span></h2>
         ${posts.length === 0 ? html`<p class="muted small">Nothing here yet.</p>` : html`<ul>${posts.map((p) => html`<li><a href="${base(c)}/p/${p.id}">${p.title}</a><div class="meta"><span>${p.votes} ${p.votes === 1 ? "vote" : "votes"}</span><span>${p.board.name}</span></div></li>`)}</ul>`}</section>`;
@@ -366,6 +373,7 @@ export function roadmapPage(
         "Roadmap",
         c,
         html`<h1>Roadmap</h1><p class="muted">What we're planning, building and have shipped.</p>
+        ${tabs}
         <div class="columns">${column("Planned", r.planned)}${column("In progress", r.inProgress)}${column("Done", r.done)}</div>`,
         "roadmap",
     );

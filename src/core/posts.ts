@@ -695,12 +695,14 @@ export function deleteTag(ctx: Ctx, v: Viewer, p: P) {
     return { deleted: String(p.tag) };
 }
 
-export function getRoadmap(ctx: Ctx, v: Viewer) {
+export function getRoadmap(ctx: Ctx, v: Viewer, p: P) {
+    const board = p.board === undefined ? null : visibleBoard(ctx, v, p.board).id;
     const column = (status: Status, order: string) =>
         ctx.db
             .all<PostQueryRow>(
-                `${POST_SELECT} AND p.merged_into IS NULL AND p.status = $status ORDER BY ${order} LIMIT 50`,
-                { ...postParams(ctx, v), status },
+                `${POST_SELECT} AND p.merged_into IS NULL AND p.status = $status
+                 AND ($board IS NULL OR p.board_id = $board) ORDER BY ${order} LIMIT 50`,
+                { ...postParams(ctx, v), status, board },
             )
             .map((r) => postJson(ctx, v, r));
     return {

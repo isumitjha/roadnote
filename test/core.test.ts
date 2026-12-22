@@ -389,6 +389,30 @@ describe("listing and search", () => {
     });
 });
 
+describe("the roadmap", () => {
+    it("shows every board the caller can see, or one board", () => {
+        const w = world();
+        w.call(OPERATOR, "createBoard", { ...W, slug: "bugs", name: "Bugs" });
+        const ana = w.person("ana@example.org");
+        const ids = [
+            post(w, ana, "Dark mode"),
+            post(w, ana, "Crash on login", "bugs"),
+            post(w, w.admin, "Acquire Initech", "internal"),
+        ];
+        for (const id of ids) w.call(w.admin, "updatePost", { ...W, post: id, status: "planned" });
+        const planned = (who: Principal, board?: string) =>
+            w
+                .call(who, "getRoadmap", board ? { ...W, board } : W)
+                .data.planned.map((p: { title: string }) => p.title)
+                .sort();
+        expect(planned(ANON)).toEqual(["Crash on login", "Dark mode"]);
+        expect(planned(ANON, "bugs")).toEqual(["Crash on login"]);
+        expect(planned(w.admin, "internal")).toEqual(["Acquire Initech"]);
+        expect(w.call(ANON, "getRoadmap", { ...W, board: "internal" }).status).toBe(404);
+        expect(w.call(ANON, "getRoadmap", { ...W, board: "nope" }).status).toBe(404);
+    });
+});
+
 describe("members", () => {
     it("always keep at least one admin", () => {
         const w = world();
