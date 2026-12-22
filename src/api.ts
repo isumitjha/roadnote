@@ -39,6 +39,7 @@ const HANDLERS: Record<
     updateBoard: posts.updateBoard,
     listPosts: posts.listPosts,
     createPost: posts.createPost,
+    exportPosts: posts.exportPosts,
     getPost: posts.getPost,
     updatePost: posts.updatePost,
     deletePost: posts.deletePost,

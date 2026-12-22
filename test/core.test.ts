@@ -413,6 +413,42 @@ describe("the roadmap", () => {
     });
 });
 
+describe("the CSV export", () => {
+    const HEADER =
+        "id,board,title,status,votes,imported_votes,comments,tags,author,created_at,status_changed_at,url,description";
+
+    it("lists the posts that match the filters, for admins only", () => {
+        const w = world();
+        const ana = w.person("ana@example.org");
+        const id = post(w, ana, '=HYPERLINK("https://evil.example")');
+        w.call(w.person("ben@example.org"), "vote", { ...W, post: id });
+        w.call(w.admin, "updatePost", { ...W, post: id, tags: ["ux", "api"] });
+        const done = post(w, ana, "Dark mode, please");
+        w.call(w.admin, "updatePost", { ...W, post: done, status: "done" });
+        post(w, w.admin, "Acquire Initech", "internal");
+        const lines = (params: Record<string, string> = {}) =>
+            w.call(w.admin, "exportPosts", { ...W, ...params }).data.csv.split("\r\n");
+        const all = lines({ status: "all" });
+        expect(all[0]).toBe(HEADER);
+        // Most votes first; a title a spreadsheet would run as a formula stays text.
+        expect(all[1]).toBe(
+            `${id},Features,"'=HYPERLINK(""https://evil.example"")",open,2,0,0,"api, ux",ana,2026-06-01T12:00:00.000Z,2026-06-01T12:00:00.000Z,https://feedback.example.com/acme/p/${id},`,
+        );
+        expect(all).toHaveLength(5); // the header, three posts, and the final line break
+        expect(all.join("\n")).toContain("Acquire Initech");
+        expect(lines()).toHaveLength(4);
+        const shipped = lines({ board: "features", status: "done" });
+        expect(shipped).toHaveLength(3);
+        expect(shipped[1]).toContain('"Dark mode, please",done');
+        expect(lines({ q: "dark", status: "all" })).toHaveLength(3);
+        expect(lines({ q: "!!" })).toEqual([HEADER, ""]);
+        w.call(w.admin, "setMember", { ...W, email: "team@example.com", role: "member" });
+        for (const who of [ana, w.person("team@example.com")])
+            expect(w.call(who, "exportPosts", W).status).toBe(403);
+        expect(w.call(ANON, "exportPosts", W).status).toBe(401);
+    });
+});
+
 describe("members", () => {
     it("always keep at least one admin", () => {
         const w = world();
