@@ -7,6 +7,7 @@ Notable changes to this project. The format follows [Keep a Changelog](https://k
 ### Added
 
 - Admins can email a reply to a post's voters when they write it (`emailVoters`). Voters who turned status emails off or can no longer see the post get nothing, and internal notes are never emailed.
+- The roadmap can show one board: `/acme/roadmap?board=SLUG`, with a link to each board on the page, and `board` in `getRoadmap`.
 
 ## [0.1.0]
 

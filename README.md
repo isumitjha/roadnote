@@ -17,7 +17,7 @@ Hosted feedback boards price by "tracked users": everyone who votes or comments 
 - **Statuses and email.** Open, planned, in progress, done and closed. When a post becomes planned, in progress or done, each voter gets one email for that status, never two, through your own SMTP server, with a one-click unsubscribe. An admin can also email a reply to the post's voters when writing it.
 - **Merging duplicates.** Votes (one per person), comments and tags move to the post you keep; the duplicate redirects to it.
 - **Comments and internal notes.** Notes marked internal are seen only by admins and members.
-- **Roadmap and changelog.** A public roadmap by status. Changelog entries in Markdown that link the posts they deliver, with an RSS feed. Publishing an entry can mark its posts done, which emails their voters.
+- **Roadmap and changelog.** A public roadmap by status, of every board or of one (`/acme/roadmap?board=ideas`, or `getRoadmap` with `board`), so a workspace with a board per product shows a roadmap per product. Changelog entries in Markdown that link the posts they deliver, with an RSS feed. Publishing an entry can mark its posts done, which emails their voters.
 - **Sign-in.** A one-time link by email, or *identify* from your own app with a signed token, so your users vote as themselves. Admin and member roles per workspace.
 - **API first.** Every page is drawn from the JSON API described in [`openapi.json`](openapi.json). The `roadnote` CLI and an MCP server for agents use the same operations, generated from the same table. Every change can run as a dry run.
 - **Import from Canny,** from its API or its CSV export, as a dry run first.
@@ -159,6 +159,7 @@ Every page is drawn from the JSON API, and the same table of operations produces
 ```sh
 roadnote ops                                                 # every operation
 roadnote list-posts --workspace acme --sort trending
+roadnote get-roadmap --workspace acme --board ideas
 roadnote update-post --workspace acme --post 12 --status planned        # dry run
 roadnote update-post --workspace acme --post 12 --status planned --yes  # emails voters once
 roadnote vote-for --workspace acme --post 12 --email cto@customer.example --yes
@@ -214,7 +215,7 @@ roadnote aims at the part of Canny that small teams use every day. This is what 
 | Merging duplicates | Yes |
 | Categories and tags | Yes, as tags (categories become tags on import) |
 | Search, sorting by top, new and trending | Yes |
-| Public roadmap | Yes, by status. No custom roadmap views or prioritisation scores |
+| Public roadmap | Yes, by status, of every board or of one. No other custom roadmap views, no prioritisation scores |
 | Changelog with linked posts | Yes, with RSS. No labels, types, scheduled publishing or reactions |
 | Emails to voters on status changes | Yes, and replies an admin chooses to send. No emails for other comments, no digests |
 | Sign-in for your app's users (SSO / identify) | Yes, with an HS256 token |

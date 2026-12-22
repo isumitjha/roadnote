@@ -2981,6 +2981,16 @@
                             "type": "string",
                             "maxLength": 40
                         }
+                    },
+                    {
+                        "name": "board",
+                        "in": "query",
+                        "required": false,
+                        "description": "Only this board",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 40
+                        }
                     }
                 ],
                 "responses": {

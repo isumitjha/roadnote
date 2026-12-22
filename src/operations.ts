@@ -380,7 +380,7 @@ export const OPERATIONS = [
         `${W}/roadmap`,
         "Planned, in progress and recently done",
         "public",
-        [WS],
+        [WS, q("board", "string", "Only this board", { max: 40 })],
         "Roadmap",
     ),
     op(

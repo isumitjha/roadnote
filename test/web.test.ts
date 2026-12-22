@@ -94,6 +94,25 @@ describe("pages", () => {
         expect(r.status).toBe(403);
     });
 
+    it("show the roadmap of one board, with a link to each board", async () => {
+        const w = world();
+        w.call(OPERATOR, "createBoard", { workspace: "acme", slug: "bugs", name: "Bugs" });
+        const ana = w.person("ana@example.org");
+        for (const id of [post(w, ana, "Dark mode"), post(w, ana, "Crash on login", "bugs")])
+            w.call(w.admin, "updatePost", { workspace: "acme", post: id, status: "planned" });
+        const b = new Browser(w.app);
+        expect((await b.get("/acme/roadmap?board=bugs")).status).toBe(200);
+        expect(b.lastHtml).toContain("Crash on login");
+        expect(b.lastHtml).not.toContain("Dark mode");
+        expect(b.lastHtml).toContain('href="/acme/roadmap?board=bugs" aria-current="page">Bugs');
+        expect(b.lastHtml).toMatch(/<a href="\/acme\/roadmap"\s*>All boards/);
+        expect(b.lastHtml).not.toContain("Internal");
+        expect((await b.get("/acme/roadmap?board=internal")).status).toBe(404);
+        await b.get("/acme/roadmap");
+        expect(b.lastHtml).toContain("Dark mode");
+        expect(b.lastHtml).toContain("Crash on login");
+    });
+
     it("drop posts from bots that fill in the hidden field", async () => {
         const w = world();
         const b = new Browser(w.app);

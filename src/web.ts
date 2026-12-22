@@ -443,11 +443,16 @@ export class Web {
             );
         }
         if (first === "roadmap" && rest.length === 1) {
+            const board = v.url.searchParams.get("board");
+            const r = get("getRoadmap", board ? { board } : {});
+            if (r.status !== 200) return fail(r);
             return page(
                 200,
                 pages.roadmapPage(
                     c,
-                    get("getRoadmap").data as Parameters<typeof pages.roadmapPage>[1],
+                    r.data as Parameters<typeof pages.roadmapPage>[1],
+                    (get("listBoards").data as { boards: pages.BoardJson[] }).boards,
+                    board,
                 ),
             );
         }
