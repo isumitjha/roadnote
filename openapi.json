@@ -642,7 +642,7 @@
                                     },
                                     "emailUpdates": {
                                         "type": "boolean",
-                                        "description": "Email me when ideas I voted for change status"
+                                        "description": "Email me when ideas I voted for change status or the team replies"
                                     },
                                     "dryRun": {
                                         "type": "boolean"
@@ -2347,6 +2347,10 @@
                                     "internal": {
                                         "type": "boolean",
                                         "description": "An internal note, seen only by admins and members"
+                                    },
+                                    "emailVoters": {
+                                        "type": "boolean",
+                                        "description": "Admins: email this reply to the post's voters"
                                     },
                                     "dryRun": {
                                         "type": "boolean"
@@ -5076,9 +5080,13 @@
                             }
                         },
                         "required": ["id", "body", "internal", "author", "createdAt"]
+                    },
+                    "emailed": {
+                        "type": "integer",
+                        "description": "How many voters the reply was emailed to"
                     }
                 },
-                "required": ["comment"]
+                "required": ["comment", "emailed"]
             },
             "VoteResult": {
                 "type": "object",

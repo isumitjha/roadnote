@@ -135,7 +135,11 @@ export const OPERATIONS = [
         [
             WS,
             b("name", "string", "The name shown with your posts and comments", { max: 100 }),
-            b("emailUpdates", "boolean", "Email me when ideas I voted for change status"),
+            b(
+                "emailUpdates",
+                "boolean",
+                "Email me when ideas I voted for change status or the team replies",
+            ),
         ],
         "Profile",
     ),
@@ -321,6 +325,7 @@ export const OPERATIONS = [
             POST,
             b("body", "string", "Markdown", { ...req, max: 5_000 }),
             b("internal", "boolean", "An internal note, seen only by admins and members"),
+            b("emailVoters", "boolean", "Admins: email this reply to the post's voters"),
         ],
         "CommentResult",
     ),

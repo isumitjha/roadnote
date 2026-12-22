@@ -89,6 +89,7 @@ describe("pages", () => {
         await b.get(path);
         expect(b.lastHtml).toContain("More detail");
         expect(b.lastHtml).toContain('0</span><span class="label">votes');
+        expect(b.lastHtml).not.toContain('name="emailVoters"');
         const r = await b.act("acme", "updatePost", { post: id, status: "done" }, path);
         expect(r.status).toBe(403);
     });
@@ -116,6 +117,17 @@ describe("pages", () => {
         const path = `/acme/p/${dupe}`;
         await b.get(path);
         expect(b.lastHtml).toContain("Log a vote for a customer");
+        expect(
+            (
+                await b.act(
+                    "acme",
+                    "addComment",
+                    { post: String(dupe), body: "Same as dark mode?", emailVoters: "true" },
+                    path,
+                )
+            ).status,
+        ).toBe(303);
+        expect(w.outbox().map((m) => m.to_addr)).toEqual(["ben@example.org"]);
         expect(
             (
                 await b.act(
