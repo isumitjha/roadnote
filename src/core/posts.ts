@@ -14,6 +14,7 @@ import {
     livePost,
     NOTIFY,
     type P,
+    type PostRow,
     requireAdmin,
     requireUser,
     STATUS_LABELS,
@@ -339,6 +340,24 @@ export function updatePost(ctx: Ctx, v: Viewer, p: P) {
     return { post: loadPost(ctx, v, post.id) };
 }
 
+/** A post's voters. Those who can no longer see it (it moved to a private board) are left out. */
+function voters(ctx: Ctx, postId: number) {
+    return ctx.db.all<{ id: number; email: string | null; email_opt_out: number }>(
+        `SELECT u.id, u.email, u.email_opt_out FROM votes v JOIN users u ON u.id = v.user_id
+         JOIN posts p ON p.id = v.post_id JOIN boards b ON b.id = p.board_id
+         WHERE v.post_id = $p AND (b.private = 0 OR u.role IS NOT NULL) ORDER BY u.id`,
+        { p: postId },
+    );
+}
+
+function unsubscribeUrl(ctx: Ctx, v: Viewer, userId: number): string {
+    return workspaceUrl(
+        ctx,
+        v.workspace,
+        `/unsubscribe?u=${userId}&t=${ctx.auth.sign("unsubscribe", String(userId))}`,
+    );
+}
+
 /**
  * Changes a post's status. Voters with an email address hear about it once per status, for
  * planned, in progress and done; moving a post back and forth never emails them twice.
@@ -359,25 +378,14 @@ export function setStatus(ctx: Ctx, v: Viewer, postId: number, status: Status): 
     }) as {
         title: string;
     };
-    const voters = ctx.db.all<{ id: number; email: string | null; email_opt_out: number }>(
-        // Voters who can no longer see the post (it moved to a private board) hear nothing.
-        `SELECT u.id, u.email, u.email_opt_out FROM votes v JOIN users u ON u.id = v.user_id
-         JOIN posts p ON p.id = v.post_id JOIN boards b ON b.id = p.board_id
-         WHERE v.post_id = $p AND (b.private = 0 OR u.role IS NOT NULL) ORDER BY u.id`,
-        { p: postId },
-    );
     let queued = 0;
-    for (const voter of voters) {
+    for (const voter of voters(ctx, postId)) {
         const fresh = ctx.db.run(
             "INSERT OR IGNORE INTO notifications (post_id, user_id, status, created_at) VALUES ($p, $u, $s, $now)",
             { p: postId, u: voter.id, s: status, now },
         );
         if (fresh.changes === 0 || voter.email === null || voter.email_opt_out === 1) continue;
-        const unsubscribe = workspaceUrl(
-            ctx,
-            v.workspace,
-            `/unsubscribe?u=${voter.id}&t=${ctx.auth.sign("unsubscribe", String(voter.id))}`,
-        );
+        const unsubscribe = unsubscribeUrl(ctx, v, voter.id);
         const verb =
             status === "done"
                 ? "has shipped"
@@ -522,6 +530,9 @@ export function addComment(ctx: Ctx, v: Viewer, p: P) {
     const post = livePost(ctx, v, p.post);
     const internal = p.internal === true;
     if (internal && !isStaff(v)) throw forbidden("only the team can write internal notes");
+    const notify = p.emailVoters === true;
+    if (notify && !isAdmin(v)) throw forbidden("only admins can email voters");
+    if (notify && internal) throw badRequest("internal notes are never emailed");
     const body = text(p.body, "body", 5_000, 1);
     limit(ctx, v, "commentUser", "commentIp");
     const { id } = ctx.db.run(
@@ -530,7 +541,42 @@ export function addComment(ctx: Ctx, v: Viewer, p: P) {
     );
     return {
         comment: { id, body, internal, author: displayName(user?.name), createdAt: iso(ctx.now()) },
+        emailed: notify ? emailReply(ctx, v, post, id, body, user?.id ?? null) : 0,
     };
+}
+
+/** Emails a reply to the post's voters, except the person who wrote it. Returns how many. */
+function emailReply(
+    ctx: Ctx,
+    v: Viewer,
+    post: PostRow,
+    commentId: number,
+    body: string,
+    writer: number | null,
+): number {
+    let queued = 0;
+    for (const voter of voters(ctx, post.id)) {
+        if (voter.id === writer || voter.email === null || voter.email_opt_out === 1) continue;
+        const unsubscribe = unsubscribeUrl(ctx, v, voter.id);
+        enqueue(ctx, {
+            to: voter.email,
+            subject: `Reply: ${post.title}`,
+            text: [
+                `${v.workspace.name} replied to "${post.title}":`,
+                "",
+                body,
+                "",
+                workspaceUrl(ctx, v.workspace, `/p/${post.id}#c${commentId}`),
+                "",
+                `You are getting this because you voted for this idea on ${v.workspace.name}.`,
+                `Stop these emails: ${unsubscribe}`,
+                "",
+            ].join("\n"),
+            unsubscribe,
+        });
+        queued++;
+    }
+    return queued;
 }
 
 export function deleteComment(ctx: Ctx, v: Viewer, p: P) {

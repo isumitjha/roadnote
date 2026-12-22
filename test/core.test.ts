@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Principal } from "../src/api.ts";
 import { ANON, OPERATOR, post, world } from "./helpers.ts";
 
 const W = { workspace: "acme" };
@@ -206,6 +207,69 @@ describe("status changes", () => {
             markDone: true,
         });
         expect(w.outbox()).toHaveLength(1);
+    });
+});
+
+describe("team replies", () => {
+    it("email each voter who wants updates, when an admin asks", () => {
+        const w = world();
+        const ana = w.person("ana@example.org");
+        const ben = w.person("ben@example.org");
+        const id = post(w, ana, "Dark mode");
+        w.call(ben, "vote", { ...W, post: id });
+        w.call(w.admin, "vote", { ...W, post: id });
+        w.app.db.run("UPDATE users SET email_opt_out = 1 WHERE email = 'ben@example.org'");
+        const quiet = w.call(w.admin, "addComment", { ...W, post: id, body: "Thanks!" });
+        expect(quiet.data.emailed).toBe(0);
+        w.call(ana, "addComment", { ...W, post: id, body: "Any news?" });
+        expect(w.outbox()).toEqual([]);
+        const r = w.call(w.admin, "addComment", {
+            ...W,
+            post: id,
+            body: "We start next week.",
+            emailVoters: true,
+        });
+        expect(r.status).toBe(201);
+        expect(r.data.emailed).toBe(1);
+        // Ben unsubscribed, and the admin who wrote it doesn't get their own reply.
+        expect(w.outbox().map((m) => m.to_addr)).toEqual(["ana@example.org"]);
+        const mail = w.outbox()[0];
+        expect(mail?.subject).toBe("Reply: Dark mode");
+        expect(mail?.body).toContain('Acme replied to "Dark mode":\n\nWe start next week.');
+        expect(mail?.body).toContain(`/acme/p/${id}#c${r.data.comment.id}`);
+        expect(mail?.body).toMatch(/\/acme\/unsubscribe\?u=\d+&t=/);
+    });
+
+    it("are only for admins, never for internal notes, and dry runs send nothing", () => {
+        const w = world();
+        const ana = w.person("ana@example.org");
+        const id = post(w, ana, "Dark mode");
+        w.call(w.admin, "setMember", { ...W, email: "team@example.com", role: "member" });
+        const reply = (who: Principal, extra: Record<string, unknown>) =>
+            w.call(who, "addComment", {
+                ...W,
+                post: id,
+                body: "Soon",
+                emailVoters: true,
+                ...extra,
+            });
+        expect(reply(ana, {}).status).toBe(403);
+        expect(reply(w.person("team@example.com"), {}).status).toBe(403);
+        expect(reply(w.admin, { internal: true }).status).toBe(400);
+        const dry = reply(w.admin, { dryRun: true });
+        expect(dry.data).toMatchObject({ dryRun: true, result: { emailed: 1 } });
+        expect(w.outbox()).toEqual([]);
+        expect(w.app.db.get("SELECT COUNT(*) AS n FROM comments")).toEqual({ n: 0 });
+    });
+
+    it("never reach voters who can no longer see the post", () => {
+        const w = world();
+        const id = post(w, w.person("ana@example.org"), "Acquire Initech");
+        w.call(w.admin, "setMember", { ...W, email: "team@example.com", role: "member" });
+        w.call(w.person("team@example.com"), "vote", { ...W, post: id });
+        w.call(w.admin, "updatePost", { ...W, post: id, board: "internal" });
+        w.call(w.admin, "addComment", { ...W, post: id, body: "Ask legal", emailVoters: true });
+        expect(w.outbox().map((m) => m.to_addr)).toEqual(["team@example.com"]);
     });
 });
 

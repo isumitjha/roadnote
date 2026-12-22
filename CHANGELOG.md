@@ -4,6 +4,10 @@ Notable changes to this project. The format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+### Added
+
+- Admins can email a reply to a post's voters when they write it (`emailVoters`). Voters who turned status emails off or can no longer see the post get nothing, and internal notes are never emailed.
+
 ## [0.1.0]
 
 ### Added

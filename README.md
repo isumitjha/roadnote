@@ -14,7 +14,7 @@ Hosted feedback boards price by "tracked users": everyone who votes or comments 
 
 - **Boards and posts.** Public and private boards per workspace. Posts with Markdown, tags, search, and sorting by top, new or trending (votes in the last seven days). One vote per person per post; the author's vote comes with the post.
 - **Votes for customers.** An admin can log a vote for a customer by email address (from a call or a ticket); the vote shows who logged it. If that customer signs in later with that address, it is their vote.
-- **Statuses and email.** Open, planned, in progress, done and closed. When a post becomes planned, in progress or done, each voter gets one email for that status, never two, through your own SMTP server, with a one-click unsubscribe.
+- **Statuses and email.** Open, planned, in progress, done and closed. When a post becomes planned, in progress or done, each voter gets one email for that status, never two, through your own SMTP server, with a one-click unsubscribe. An admin can also email a reply to the post's voters when writing it.
 - **Merging duplicates.** Votes (one per person), comments and tags move to the post you keep; the duplicate redirects to it.
 - **Comments and internal notes.** Notes marked internal are seen only by admins and members.
 - **Roadmap and changelog.** A public roadmap by status. Changelog entries in Markdown that link the posts they deliver, with an RSS feed. Publishing an entry can mark its posts done, which emails their voters.
@@ -163,7 +163,10 @@ roadnote update-post --workspace acme --post 12 --status planned        # dry ru
 roadnote update-post --workspace acme --post 12 --status planned --yes  # emails voters once
 roadnote vote-for --workspace acme --post 12 --email cto@customer.example --yes
 roadnote merge-post --workspace acme --post 14 --into 12 --yes
+roadnote add-comment --workspace acme --post 12 --body "Starting next week." --emailVoters --yes
 ```
+
+`--emailVoters` (`emailVoters` in the API, a checkbox under the comment form for admins) sends the reply to everyone who voted for the post and wants status emails, except its writer, with the same one-click unsubscribe. Voters who can no longer see the post get nothing, internal notes are never emailed, and comments without it email nobody. The answer says how many voters it reached; a dry run counts them without sending.
 
 On the server, commands use the database directly as the operator. Elsewhere, create a token (**Admin**, API tokens) and set `ROADNOTE_URL` and `ROADNOTE_TOKEN`; the token acts as the admin who created it, in that workspace only. Over HTTP, send `Authorization: Bearer rn_…` and add `?dryRun=true` to any change.
 
@@ -213,7 +216,7 @@ roadnote aims at the part of Canny that small teams use every day. This is what 
 | Search, sorting by top, new and trending | Yes |
 | Public roadmap | Yes, by status. No custom roadmap views or prioritisation scores |
 | Changelog with linked posts | Yes, with RSS. No labels, types, scheduled publishing or reactions |
-| Emails to voters on status changes | Yes. No emails for new comments, no digests |
+| Emails to voters on status changes | Yes, and replies an admin chooses to send. No emails for other comments, no digests |
 | Sign-in for your app's users (SSO / identify) | Yes, with an HS256 token |
 | Admin roles | Admin and member. No finer roles |
 | API | Yes, all of it, with dry runs; plus a CLI and an MCP server |
@@ -239,11 +242,11 @@ npm ci
 npm run check   # lint, typecheck, tests and build
 ```
 
-The tests drive the server's request handler directly (no ports): the core rules (one vote per person, merges move votes and comments, status emails go out once), identify tokens (bad signatures, other algorithms, expired, too long-lived, replayed), magic links (expiry, one-time use, other workspaces), CSRF, rate limits, private boards across every page and operation, escaping of user and imported content, the Canny importer on recorded-shape fixtures (a dry run changes nothing), the CLI, the MCP server, and backup and restore.
+The tests drive the server's request handler directly (no ports): the core rules (one vote per person, merges move votes and comments, status emails go out once, replies reach only voters who can see the post), identify tokens (bad signatures, other algorithms, expired, too long-lived, replayed), magic links (expiry, one-time use, other workspaces), CSRF, rate limits, private boards across every page and operation, escaping of user and imported content, the Canny importer on recorded-shape fixtures (a dry run changes nothing), the CLI, the MCP server, and backup and restore.
 
 ## Roadmap
 
-Next: run it with a real SMTP server and a real Canny export, webhooks, an embeddable widget, comment notifications, encrypted backups to object storage, and a site with screenshots.
+Next: run it with a real SMTP server and a real Canny export, webhooks, an embeddable widget, encrypted backups to object storage, and a site with screenshots.
 
 ## License
 

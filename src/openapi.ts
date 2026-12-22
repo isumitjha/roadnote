@@ -77,6 +77,7 @@ const SCHEMAS: Record<string, Schema> = {
     PostDetail: obj({ post: ref("Post"), comments: { type: "array", items: ref("Comment") } }),
     CommentResult: obj({
         comment: obj({ id: int, body: str, internal: bool, author: str, createdAt: time }),
+        emailed: { type: "integer", description: "How many voters the reply was emailed to" },
     }),
     VoteResult: obj({ voted: bool, votes: int }),
     VoteForResult: obj({ added: bool, votes: int }),

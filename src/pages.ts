@@ -301,7 +301,8 @@ export function postPage(c: Chrome, d: PostPageData): string {
               c,
               "addComment",
               html`${hidden("post", post.id)}<label for="cb">Add a comment</label><textarea id="cb" name="body" required maxlength="5000"></textarea>
-              ${isStaff(c) ? html`<label class="check"><input type="checkbox" name="internal" value="true"> Internal note (only the team sees it)</label>` : ""}`,
+              ${isStaff(c) ? html`<label class="check"><input type="checkbox" name="internal" value="true"> Internal note (only the team sees it)</label>` : ""}
+              ${admin ? html`<label class="check"><input type="checkbox" name="emailVoters" value="true"> Email this reply to the voters</label>` : ""}`,
               "Comment",
               { trap: true },
           )
@@ -601,7 +602,7 @@ export function profilePage(c: Chrome): string {
             html`<label for="pn">Name shown with your ideas and comments</label>
             <input id="pn" type="text" name="name" required maxlength="100" value="${me.name === "Anonymous" ? "" : me.name}">
             <input type="hidden" name="emailUpdates" value="false">
-            <label class="check"><input type="checkbox" name="emailUpdates" value="true" ${me.emailUpdates ? new Html("checked") : ""}> Email me when ideas I voted for are planned, started or shipped</label>`,
+            <label class="check"><input type="checkbox" name="emailUpdates" value="true" ${me.emailUpdates ? new Html("checked") : ""}> Email me when ideas I voted for are planned, started or shipped, or get a reply from the team</label>`,
             "Save",
             { cls: "card" },
         )}`,
