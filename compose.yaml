@@ -1,0 +1,41 @@
+# Self-hosting roadnote with Docker Compose.
+#
+# 1. Put your SMTP URL in smtp-url.txt next to this file, for example
+#    smtps://user:password@smtp.example.com:465 (readable by user ID 1000).
+# 2. Set ROADNOTE_BASE_URL below to the address people will use.
+# 3. docker compose up -d, then create a workspace and its first admin:
+#    docker compose exec roadnote node dist/bin.js create-workspace \
+#      --slug acme --name "Acme" --admin you@example.com --yes
+#
+# Put a reverse proxy that serves HTTPS in front of port 8080.
+services:
+  roadnote:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      ROADNOTE_BASE_URL: https://feedback.example.com
+      ROADNOTE_MAIL_FROM: "Acme feedback <feedback@example.com>"
+      ROADNOTE_SMTP_URL_FILE: /run/secrets/smtp-url
+      # The reverse proxy sets X-Forwarded-For; without this every visitor shares its IP
+      # and its rate limits.
+      ROADNOTE_TRUST_PROXY: "1"
+    secrets:
+      - smtp-url
+    volumes:
+      - roadnote-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+secrets:
+  smtp-url:
+    file: ./smtp-url.txt
+
+volumes:
+  roadnote-data:

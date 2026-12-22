@@ -1,0 +1,814 @@
+{
+    "v1/boards/list": [
+        {
+            "response": {
+                "boards": [
+                    {
+                        "id": "5f1a0c0e9b1d4a0012ab0001",
+                        "created": "2023-01-10T09:00:00.000Z",
+                        "isPrivate": false,
+                        "name": "Feature Requests",
+                        "postCount": 3,
+                        "privateComments": false,
+                        "url": "https://example.canny.io/admin/board/feature-requests",
+                        "urlName": "feature-requests"
+                    },
+                    {
+                        "id": "5f1a0c0e9b1d4a0012ab0002",
+                        "created": "2023-01-11T09:00:00.000Z",
+                        "isPrivate": true,
+                        "name": "Internal <Roadmap>",
+                        "postCount": 1,
+                        "privateComments": true,
+                        "url": "https://example.canny.io/admin/board/internal",
+                        "urlName": "internal"
+                    }
+                ]
+            }
+        }
+    ],
+    "v1/categories/list": [
+        {
+            "when": {
+                "boardID": "5f1a0c0e9b1d4a0012ab0001"
+            },
+            "response": {
+                "categories": [
+                    {
+                        "id": "7c0000000000000000000001",
+                        "board": {
+                            "id": "5f1a0c0e9b1d4a0012ab0001",
+                            "created": "2023-01-10T09:00:00.000Z",
+                            "isPrivate": false,
+                            "name": "Feature Requests",
+                            "postCount": 3,
+                            "privateComments": false,
+                            "url": "https://example.canny.io/admin/board/feature-requests"
+                        },
+                        "created": "2023-02-01T00:00:00.000Z",
+                        "name": "Integrations",
+                        "parentID": null,
+                        "postCount": 1,
+                        "url": "https://example.canny.io/admin/board/feature-requests?category=integrations"
+                    }
+                ],
+                "hasMore": false
+            }
+        },
+        {
+            "when": {
+                "boardID": "5f1a0c0e9b1d4a0012ab0002"
+            },
+            "response": {
+                "categories": [],
+                "hasMore": false
+            }
+        }
+    ],
+    "v1/tags/list": [
+        {
+            "when": {
+                "boardID": "5f1a0c0e9b1d4a0012ab0001"
+            },
+            "response": {
+                "tags": [
+                    {
+                        "id": "7d0000000000000000000001",
+                        "board": {
+                            "id": "5f1a0c0e9b1d4a0012ab0001",
+                            "created": "2023-01-10T09:00:00.000Z",
+                            "isPrivate": false,
+                            "name": "Feature Requests",
+                            "postCount": 3,
+                            "privateComments": false,
+                            "url": "https://example.canny.io/admin/board/feature-requests"
+                        },
+                        "created": "2023-02-02T00:00:00.000Z",
+                        "name": "enterprise",
+                        "postCount": 1,
+                        "url": "https://example.canny.io/admin/board/feature-requests?tags=enterprise"
+                    }
+                ],
+                "hasMore": false
+            }
+        },
+        {
+            "when": {
+                "boardID": "5f1a0c0e9b1d4a0012ab0002"
+            },
+            "response": {
+                "tags": [],
+                "hasMore": false
+            }
+        }
+    ],
+    "v1/posts/list": [
+        {
+            "when": {
+                "boardID": "5f1a0c0e9b1d4a0012ab0001",
+                "skip": 0
+            },
+            "response": {
+                "hasMore": true,
+                "posts": [
+                    {
+                        "id": "8e0000000000000000000001",
+                        "author": {
+                            "id": "6a00000000000000000000a1",
+                            "created": "2024-03-02T10:00:00.000Z",
+                            "email": "ana@example.org",
+                            "isAdmin": false,
+                            "name": "Ana Ruiz",
+                            "url": "https://example.canny.io/admin/users/6a00000000000000000000a1",
+                            "userID": "app-user-17"
+                        },
+                        "board": {
+                            "id": "5f1a0c0e9b1d4a0012ab0001",
+                            "created": "2023-01-10T09:00:00.000Z",
+                            "isPrivate": false,
+                            "name": "Feature Requests",
+                            "postCount": 3,
+                            "privateComments": false,
+                            "url": "https://example.canny.io/admin/board/feature-requests"
+                        },
+                        "by": null,
+                        "category": {
+                            "id": "7c0000000000000000000001",
+                            "board": {
+                                "id": "5f1a0c0e9b1d4a0012ab0001",
+                                "created": "2023-01-10T09:00:00.000Z",
+                                "isPrivate": false,
+                                "name": "Feature Requests",
+                                "postCount": 3,
+                                "privateComments": false,
+                                "url": "https://example.canny.io/admin/board/feature-requests"
+                            },
+                            "created": "2023-02-01T00:00:00.000Z",
+                            "name": "Integrations",
+                            "parentID": null,
+                            "postCount": 1,
+                            "url": "https://example.canny.io/admin/board/feature-requests?category=integrations"
+                        },
+                        "clickup": {
+                            "linkedTasks": []
+                        },
+                        "commentCount": 0,
+                        "created": "2024-05-01T08:00:00.000Z",
+                        "customFields": [],
+                        "details": "Please add a **dark** theme.\n\n<img src=x onerror=alert(1)> [click](javascript:alert(1))",
+                        "eta": null,
+                        "imageURLs": ["https://images.example.net/shot.png"],
+                        "jira": {
+                            "linkedIssues": []
+                        },
+                        "linear": {
+                            "linkedIssueIDs": []
+                        },
+                        "mergeHistory": [],
+                        "owner": null,
+                        "score": 3,
+                        "status": "planned",
+                        "statusChangedAt": "2024-05-01T08:00:00.000Z",
+                        "tags": [
+                            {
+                                "id": "7d0000000000000000000001",
+                                "board": {
+                                    "id": "5f1a0c0e9b1d4a0012ab0001",
+                                    "created": "2023-01-10T09:00:00.000Z",
+                                    "isPrivate": false,
+                                    "name": "Feature Requests",
+                                    "postCount": 3,
+                                    "privateComments": false,
+                                    "url": "https://example.canny.io/admin/board/feature-requests"
+                                },
+                                "created": "2023-02-02T00:00:00.000Z",
+                                "name": "enterprise",
+                                "postCount": 1,
+                                "url": "https://example.canny.io/admin/board/feature-requests?tags=enterprise"
+                            }
+                        ],
+                        "title": "Dark mode",
+                        "url": "https://example.canny.io/admin/board/x/p/8e0000000000000000000001"
+                    },
+                    {
+                        "id": "8e0000000000000000000002",
+                        "author": {
+                            "id": "6a00000000000000000000b2",
+                            "created": "2024-03-02T10:00:00.000Z",
+                            "email": "ben@example.org",
+                            "isAdmin": false,
+                            "name": "Ben <script>alert(1)</script>",
+                            "url": "https://example.canny.io/admin/users/6a00000000000000000000b2",
+                            "userID": null
+                        },
+                        "board": {
+                            "id": "5f1a0c0e9b1d4a0012ab0001",
+                            "created": "2023-01-10T09:00:00.000Z",
+                            "isPrivate": false,
+                            "name": "Feature Requests",
+                            "postCount": 3,
+                            "privateComments": false,
+                            "url": "https://example.canny.io/admin/board/feature-requests"
+                        },
+                        "by": null,
+                        "category": null,
+                        "clickup": {
+                            "linkedTasks": []
+                        },
+                        "commentCount": 0,
+                        "created": "2024-05-02T08:00:00.000Z",
+                        "customFields": [],
+                        "details": "We need CSV exports",
+                        "eta": null,
+                        "imageURLs": ["https://images.example.net/shot.png"],
+                        "jira": {
+                            "linkedIssues": []
+                        },
+                        "linear": {
+                            "linkedIssueIDs": []
+                        },
+                        "mergeHistory": [],
+                        "owner": null,
+                        "score": 2,
+                        "status": "under review",
+                        "statusChangedAt": "2024-05-02T08:00:00.000Z",
+                        "tags": [],
+                        "title": "Export to CSV <b>now</b>",
+                        "url": "https://example.canny.io/admin/board/x/p/8e0000000000000000000002"
+                    }
+                ]
+            }
+        },
+        {
+            "when": {
+                "boardID": "5f1a0c0e9b1d4a0012ab0001",
+                "skip": 2
+            },
+            "response": {
+                "hasMore": false,
+                "posts": [
+                    {
+                        "id": "8e0000000000000000000003",
+                        "author": {
+                            "id": "6a00000000000000000000d4",
+                            "created": "2024-03-02T10:00:00.000Z",
+                            "email": null,
+                            "isAdmin": false,
+                            "name": "Former customer",
+                            "url": "https://example.canny.io/admin/users/6a00000000000000000000d4",
+                            "userID": null
+                        },
+                        "board": {
+                            "id": "5f1a0c0e9b1d4a0012ab0001",
+                            "created": "2023-01-10T09:00:00.000Z",
+                            "isPrivate": false,
+                            "name": "Feature Requests",
+                            "postCount": 3,
+                            "privateComments": false,
+                            "url": "https://example.canny.io/admin/board/feature-requests"
+                        },
+                        "by": null,
+                        "category": null,
+                        "clickup": {
+                            "linkedTasks": []
+                        },
+                        "commentCount": 0,
+                        "created": "2024-04-01T08:00:00.000Z",
+                        "customFields": [],
+                        "details": "",
+                        "eta": null,
+                        "imageURLs": ["https://images.example.net/shot.png"],
+                        "jira": {
+                            "linkedIssues": []
+                        },
+                        "linear": {
+                            "linkedIssueIDs": []
+                        },
+                        "mergeHistory": [],
+                        "owner": null,
+                        "score": 1,
+                        "status": "complete",
+                        "statusChangedAt": "2024-04-01T08:00:00.000Z",
+                        "tags": [],
+                        "title": "Slack alerts",
+                        "url": "https://example.canny.io/admin/board/x/p/8e0000000000000000000003"
+                    }
+                ]
+            }
+        },
+        {
+            "when": {
+                "boardID": "5f1a0c0e9b1d4a0012ab0002",
+                "skip": 0
+            },
+            "response": {
+                "hasMore": false,
+                "posts": [
+                    {
+                        "id": "8e0000000000000000000004",
+                        "author": {
+                            "id": "6a00000000000000000000c3",
+                            "created": "2024-03-02T10:00:00.000Z",
+                            "email": "owner@example.org",
+                            "isAdmin": true,
+                            "name": "Canny Admin",
+                            "url": "https://example.canny.io/admin/users/6a00000000000000000000c3",
+                            "userID": null
+                        },
+                        "board": {
+                            "id": "5f1a0c0e9b1d4a0012ab0002",
+                            "created": "2023-01-11T09:00:00.000Z",
+                            "isPrivate": true,
+                            "name": "Internal <Roadmap>",
+                            "postCount": 1,
+                            "privateComments": true,
+                            "url": "https://example.canny.io/admin/board/internal"
+                        },
+                        "by": null,
+                        "category": null,
+                        "clickup": {
+                            "linkedTasks": []
+                        },
+                        "commentCount": 0,
+                        "created": "2024-05-03T08:00:00.000Z",
+                        "customFields": [],
+                        "details": "secret plans",
+                        "eta": null,
+                        "imageURLs": ["https://images.example.net/shot.png"],
+                        "jira": {
+                            "linkedIssues": []
+                        },
+                        "linear": {
+                            "linkedIssueIDs": []
+                        },
+                        "mergeHistory": [],
+                        "owner": null,
+                        "score": 0,
+                        "status": "Needs triage",
+                        "statusChangedAt": "2024-05-03T08:00:00.000Z",
+                        "tags": [],
+                        "title": "Rewrite billing",
+                        "url": "https://example.canny.io/admin/board/x/p/8e0000000000000000000004"
+                    }
+                ]
+            }
+        }
+    ],
+    "v2/comments/list": [
+        {
+            "when": {
+                "boardID": "5f1a0c0e9b1d4a0012ab0001",
+                "cursor": "c-page-2"
+            },
+            "response": {
+                "items": [
+                    {
+                        "id": "9c0000000000000000000003",
+                        "author": {
+                            "id": "6a00000000000000000000a1",
+                            "created": "2024-03-02T10:00:00.000Z",
+                            "email": "ana@example.org",
+                            "isAdmin": false,
+                            "name": "Ana Ruiz",
+                            "url": "https://example.canny.io/admin/users/6a00000000000000000000a1",
+                            "userID": "app-user-17"
+                        },
+                        "board": {
+                            "id": "5f1a0c0e9b1d4a0012ab0001",
+                            "created": "2023-01-10T09:00:00.000Z",
+                            "isPrivate": false,
+                            "name": "Feature Requests",
+                            "postCount": 3,
+                            "privateComments": false,
+                            "url": "https://example.canny.io/admin/board/feature-requests"
+                        },
+                        "created": "2024-05-05T10:00:00.000Z",
+                        "imageURLs": [],
+                        "internal": false,
+                        "likeCount": 0,
+                        "mentions": [],
+                        "parentID": "9c0000000000000000000001",
+                        "post": {
+                            "id": "8e0000000000000000000002",
+                            "title": "Export to CSV <b>now</b>",
+                            "status": "under review",
+                            "url": "https://example.canny.io/admin/board/x/p/8e0000000000000000000002"
+                        },
+                        "private": true,
+                        "reactions": {},
+                        "status": null,
+                        "value": "Private reply to the team"
+                    }
+                ],
+                "hasNextPage": false,
+                "cursor": null
+            }
+        },
+        {
+            "when": {
+                "boardID": "5f1a0c0e9b1d4a0012ab0001"
+            },
+            "response": {
+                "items": [
+                    {
+                        "id": "9c0000000000000000000001",
+                        "author": {
+                            "id": "6a00000000000000000000b2",
+                            "created": "2024-03-02T10:00:00.000Z",
+                            "email": "ben@example.org",
+                            "isAdmin": false,
+                            "name": "Ben <script>alert(1)</script>",
+                            "url": "https://example.canny.io/admin/users/6a00000000000000000000b2",
+                            "userID": null
+                        },
+                        "board": {
+                            "id": "5f1a0c0e9b1d4a0012ab0001",
+                            "created": "2023-01-10T09:00:00.000Z",
+                            "isPrivate": false,
+                            "name": "Feature Requests",
+                            "postCount": 3,
+                            "privateComments": false,
+                            "url": "https://example.canny.io/admin/board/feature-requests"
+                        },
+                        "created": "2024-05-05T10:00:00.000Z",
+                        "imageURLs": [],
+                        "internal": false,
+                        "likeCount": 0,
+                        "mentions": [],
+                        "parentID": null,
+                        "post": {
+                            "id": "8e0000000000000000000001",
+                            "title": "Dark mode",
+                            "status": "planned",
+                            "url": "https://example.canny.io/admin/board/x/p/8e0000000000000000000001"
+                        },
+                        "private": false,
+                        "reactions": {},
+                        "status": null,
+                        "value": "+1, my eyes hurt <script>document.cookie</script>"
+                    },
+                    {
+                        "id": "9c0000000000000000000002",
+                        "author": {
+                            "id": "6a00000000000000000000c3",
+                            "created": "2024-03-02T10:00:00.000Z",
+                            "email": "owner@example.org",
+                            "isAdmin": true,
+                            "name": "Canny Admin",
+                            "url": "https://example.canny.io/admin/users/6a00000000000000000000c3",
+                            "userID": null
+                        },
+                        "board": {
+                            "id": "5f1a0c0e9b1d4a0012ab0001",
+                            "created": "2023-01-10T09:00:00.000Z",
+                            "isPrivate": false,
+                            "name": "Feature Requests",
+                            "postCount": 3,
+                            "privateComments": false,
+                            "url": "https://example.canny.io/admin/board/feature-requests"
+                        },
+                        "created": "2024-05-05T10:00:00.000Z",
+                        "imageURLs": [],
+                        "internal": true,
+                        "likeCount": 0,
+                        "mentions": [],
+                        "parentID": null,
+                        "post": {
+                            "id": "8e0000000000000000000001",
+                            "title": "Dark mode",
+                            "status": "planned",
+                            "url": "https://example.canny.io/admin/board/x/p/8e0000000000000000000001"
+                        },
+                        "private": false,
+                        "reactions": {},
+                        "status": null,
+                        "value": "Internal: check with design first"
+                    }
+                ],
+                "hasNextPage": true,
+                "cursor": "c-page-2"
+            }
+        },
+        {
+            "when": {
+                "boardID": "5f1a0c0e9b1d4a0012ab0002"
+            },
+            "response": {
+                "items": [
+                    {
+                        "id": "9c0000000000000000000004",
+                        "author": {
+                            "id": "6a00000000000000000000c3",
+                            "created": "2024-03-02T10:00:00.000Z",
+                            "email": "owner@example.org",
+                            "isAdmin": true,
+                            "name": "Canny Admin",
+                            "url": "https://example.canny.io/admin/users/6a00000000000000000000c3",
+                            "userID": null
+                        },
+                        "board": {
+                            "id": "5f1a0c0e9b1d4a0012ab0002",
+                            "created": "2023-01-11T09:00:00.000Z",
+                            "isPrivate": true,
+                            "name": "Internal <Roadmap>",
+                            "postCount": 1,
+                            "privateComments": true,
+                            "url": "https://example.canny.io/admin/board/internal"
+                        },
+                        "created": "2024-05-05T10:00:00.000Z",
+                        "imageURLs": [],
+                        "internal": false,
+                        "likeCount": 0,
+                        "mentions": [],
+                        "parentID": null,
+                        "post": {
+                            "id": "8e0000000000000000000004",
+                            "title": "Rewrite billing",
+                            "status": "Needs triage",
+                            "url": "https://example.canny.io/admin/board/x/p/8e0000000000000000000004"
+                        },
+                        "private": false,
+                        "reactions": {},
+                        "status": null,
+                        "value": "Budget is approved"
+                    }
+                ],
+                "hasNextPage": false,
+                "cursor": null
+            }
+        }
+    ],
+    "v2/votes/list": [
+        {
+            "when": {
+                "boardID": "5f1a0c0e9b1d4a0012ab0001"
+            },
+            "response": {
+                "items": [
+                    {
+                        "id": "a10000000000000000000001",
+                        "board": {
+                            "id": "5f1a0c0e9b1d4a0012ab0001",
+                            "created": "2023-01-10T09:00:00.000Z",
+                            "isPrivate": false,
+                            "name": "Feature Requests",
+                            "postCount": 3,
+                            "privateComments": false,
+                            "url": "https://example.canny.io/admin/board/feature-requests"
+                        },
+                        "by": null,
+                        "created": "2024-05-06T10:00:00.000Z",
+                        "post": {
+                            "id": "8e0000000000000000000001",
+                            "title": "Dark mode",
+                            "status": "planned",
+                            "url": "https://example.canny.io/admin/board/x/p/8e0000000000000000000001"
+                        },
+                        "voter": {
+                            "id": "6a00000000000000000000a1",
+                            "created": "2024-03-02T10:00:00.000Z",
+                            "email": "ana@example.org",
+                            "isAdmin": false,
+                            "name": "Ana Ruiz",
+                            "url": "https://example.canny.io/admin/users/6a00000000000000000000a1",
+                            "userID": "app-user-17"
+                        },
+                        "votePriority": "No priority",
+                        "zendeskTicket": null
+                    },
+                    {
+                        "id": "a10000000000000000000002",
+                        "board": {
+                            "id": "5f1a0c0e9b1d4a0012ab0001",
+                            "created": "2023-01-10T09:00:00.000Z",
+                            "isPrivate": false,
+                            "name": "Feature Requests",
+                            "postCount": 3,
+                            "privateComments": false,
+                            "url": "https://example.canny.io/admin/board/feature-requests"
+                        },
+                        "by": {
+                            "id": "6a00000000000000000000c3",
+                            "created": "2024-03-02T10:00:00.000Z",
+                            "email": "owner@example.org",
+                            "isAdmin": true,
+                            "name": "Canny Admin",
+                            "url": "https://example.canny.io/admin/users/6a00000000000000000000c3",
+                            "userID": null
+                        },
+                        "created": "2024-05-06T10:00:00.000Z",
+                        "post": {
+                            "id": "8e0000000000000000000001",
+                            "title": "Dark mode",
+                            "status": "planned",
+                            "url": "https://example.canny.io/admin/board/x/p/8e0000000000000000000001"
+                        },
+                        "voter": {
+                            "id": "6a00000000000000000000b2",
+                            "created": "2024-03-02T10:00:00.000Z",
+                            "email": "ben@example.org",
+                            "isAdmin": false,
+                            "name": "Ben <script>alert(1)</script>",
+                            "url": "https://example.canny.io/admin/users/6a00000000000000000000b2",
+                            "userID": null
+                        },
+                        "votePriority": "No priority",
+                        "zendeskTicket": null
+                    },
+                    {
+                        "id": "a10000000000000000000003",
+                        "board": {
+                            "id": "5f1a0c0e9b1d4a0012ab0001",
+                            "created": "2023-01-10T09:00:00.000Z",
+                            "isPrivate": false,
+                            "name": "Feature Requests",
+                            "postCount": 3,
+                            "privateComments": false,
+                            "url": "https://example.canny.io/admin/board/feature-requests"
+                        },
+                        "by": null,
+                        "created": "2024-05-06T10:00:00.000Z",
+                        "post": {
+                            "id": "8e0000000000000000000002",
+                            "title": "Export to CSV <b>now</b>",
+                            "status": "under review",
+                            "url": "https://example.canny.io/admin/board/x/p/8e0000000000000000000002"
+                        },
+                        "voter": {
+                            "id": "6a00000000000000000000b2",
+                            "created": "2024-03-02T10:00:00.000Z",
+                            "email": "ben@example.org",
+                            "isAdmin": false,
+                            "name": "Ben <script>alert(1)</script>",
+                            "url": "https://example.canny.io/admin/users/6a00000000000000000000b2",
+                            "userID": null
+                        },
+                        "votePriority": "No priority",
+                        "zendeskTicket": null
+                    },
+                    {
+                        "id": "a10000000000000000000004",
+                        "board": {
+                            "id": "5f1a0c0e9b1d4a0012ab0001",
+                            "created": "2023-01-10T09:00:00.000Z",
+                            "isPrivate": false,
+                            "name": "Feature Requests",
+                            "postCount": 3,
+                            "privateComments": false,
+                            "url": "https://example.canny.io/admin/board/feature-requests"
+                        },
+                        "by": null,
+                        "created": "2024-05-06T10:00:00.000Z",
+                        "post": {
+                            "id": "8e0000000000000000000002",
+                            "title": "Export to CSV <b>now</b>",
+                            "status": "under review",
+                            "url": "https://example.canny.io/admin/board/x/p/8e0000000000000000000002"
+                        },
+                        "voter": {
+                            "id": "6a00000000000000000000a1",
+                            "created": "2024-03-02T10:00:00.000Z",
+                            "email": "ana@example.org",
+                            "isAdmin": false,
+                            "name": "Ana Ruiz",
+                            "url": "https://example.canny.io/admin/users/6a00000000000000000000a1",
+                            "userID": "app-user-17"
+                        },
+                        "votePriority": "No priority",
+                        "zendeskTicket": null
+                    },
+                    {
+                        "id": "a10000000000000000000005",
+                        "board": {
+                            "id": "5f1a0c0e9b1d4a0012ab0001",
+                            "created": "2023-01-10T09:00:00.000Z",
+                            "isPrivate": false,
+                            "name": "Feature Requests",
+                            "postCount": 3,
+                            "privateComments": false,
+                            "url": "https://example.canny.io/admin/board/feature-requests"
+                        },
+                        "by": null,
+                        "created": "2024-05-06T10:00:00.000Z",
+                        "post": {
+                            "id": "8e0000000000000000000003",
+                            "title": "Slack alerts",
+                            "status": "complete",
+                            "url": "https://example.canny.io/admin/board/x/p/8e0000000000000000000003"
+                        },
+                        "voter": {
+                            "id": "6a00000000000000000000d4",
+                            "created": "2024-03-02T10:00:00.000Z",
+                            "email": null,
+                            "isAdmin": false,
+                            "name": "Former customer",
+                            "url": "https://example.canny.io/admin/users/6a00000000000000000000d4",
+                            "userID": null
+                        },
+                        "votePriority": "No priority",
+                        "zendeskTicket": null
+                    }
+                ],
+                "hasNextPage": false,
+                "cursor": null
+            }
+        },
+        {
+            "when": {
+                "boardID": "5f1a0c0e9b1d4a0012ab0002"
+            },
+            "response": {
+                "items": [],
+                "hasNextPage": false,
+                "cursor": null
+            }
+        }
+    ],
+    "v1/entries/list": [
+        {
+            "response": {
+                "entries": [
+                    {
+                        "id": "b10000000000000000000001",
+                        "created": "2024-04-02T00:00:00.000Z",
+                        "audienceSegments": [],
+                        "labels": [
+                            {
+                                "id": "l1",
+                                "created": "2024-01-01T00:00:00.000Z",
+                                "entryCount": 1,
+                                "name": "Integrations",
+                                "url": "https://example.canny.io/changelog?labelIDs=l1"
+                            }
+                        ],
+                        "lastSaved": "2024-04-02T00:00:00.000Z",
+                        "markdownDetails": "Slack alerts are here.\n\n<iframe src=https://evil.example></iframe>",
+                        "plaintextDetails": "Slack alerts are here.",
+                        "posts": [
+                            {
+                                "id": "8e0000000000000000000003",
+                                "title": "Slack alerts",
+                                "status": "complete",
+                                "url": "https://example.canny.io/admin/board/x/p/8e0000000000000000000003",
+                                "board": {
+                                    "id": "5f1a0c0e9b1d4a0012ab0001",
+                                    "created": "2023-01-10T09:00:00.000Z",
+                                    "isPrivate": false,
+                                    "name": "Feature Requests",
+                                    "postCount": 3,
+                                    "privateComments": false,
+                                    "url": "https://example.canny.io/admin/board/feature-requests"
+                                },
+                                "category": null,
+                                "commentCount": 0,
+                                "details": "",
+                                "imageURLs": [],
+                                "jira": {
+                                    "linkedIssues": []
+                                },
+                                "linear": {
+                                    "linkedIssueIDs": []
+                                },
+                                "score": 1,
+                                "tags": []
+                            }
+                        ],
+                        "publishedAt": "2024-04-03T00:00:00.000Z",
+                        "reactions": {},
+                        "scheduledFor": null,
+                        "status": "published",
+                        "title": "Slack alerts",
+                        "types": ["new"],
+                        "url": "https://example.canny.io/changelog/slack-alerts"
+                    },
+                    {
+                        "id": "b10000000000000000000002",
+                        "created": "2024-04-02T00:00:00.000Z",
+                        "audienceSegments": [],
+                        "labels": [
+                            {
+                                "id": "l1",
+                                "created": "2024-01-01T00:00:00.000Z",
+                                "entryCount": 1,
+                                "name": "Integrations",
+                                "url": "https://example.canny.io/changelog?labelIDs=l1"
+                            }
+                        ],
+                        "lastSaved": "2024-04-02T00:00:00.000Z",
+                        "markdownDetails": "Draft text",
+                        "plaintextDetails": "Slack alerts are here.",
+                        "posts": [],
+                        "publishedAt": null,
+                        "reactions": {},
+                        "scheduledFor": null,
+                        "status": "draft",
+                        "title": "Next quarter (draft)",
+                        "types": ["new"],
+                        "url": "https://example.canny.io/changelog/slack-alerts"
+                    }
+                ],
+                "hasMore": false
+            }
+        }
+    ]
+}
